@@ -1,0 +1,106 @@
+<view class="container">
+  <view class="page-intro"><view class="eyebrow">自然化改写</view><view class="title">让文章，更有你的语气</view><view class="subtitle">先借鉴优秀表达，保留原意，再减少模板感。</view></view>
+  <view class="card">
+    <view class="card-heading"><view class="title">文稿去 AI 味</view><text class="paid-badge">{{plan && plan.is_member ? '会员' : '普通用户'}}</text></view>
+    <view class="meta">文档编号：{{documentId || '无效'}}</view>
+    <picker range="{{sections}}" range-key="label" value="{{sectionIndex}}" bindchange="changeSection" disabled="{{running || confirming}}">
+      <view class="picker"><text class="picker-label">文稿类型</text><text class="picker-value">{{sections[sectionIndex].label}}<text class="picker-chevron">⌄</text></text></view>
+    </picker>
+    <view class="quota-panel" wx:if="{{plan}}">
+      <view>{{plan.is_member ? '会员权益：整篇提交，不设改写总字数上限' : '普通用户：每次处理文稿前 2000 字符'}}</view>
+      <view class="subtitle">原文 {{plan.document_chars}} 字符 · 本次 {{plan.submitted_chars}} 字符</view>
+      <button size="mini" bindtap="goMembership">{{plan.is_member ? '查看会员权益' : '了解会员 · ¥9.90 / 月'}}</button>
+    </view>
+    <view class="notice">优先参考对应文稿类型的公开写作规范，改善专业表达；再做自然度自评。每段最多 2 轮，质量自评未下降且机械表达分低于 10 才交付。自评不是真实 AI 率。</view>
+    <button class="primary-btn" bindtap="startReview" loading="{{running}}" disabled="{{!documentId || running || confirming || pending || planLoading}}">{{running ? '后台改写中' : '开始自然化改写'}}</button>
+    <view wx:if="{{actionError}}" class="error" selectable>{{actionError}}</view>
+    <view wx:if="{{pending}}" class="notice">{{running ? '后台任务进行中，可稍后回来查看进度。重复提交不会加快处理。' : '有待确认的改写请求。先刷新历史报告；超时不代表后端停止，不要直接重复提交。'}}</view>
+    <view wx:if="{{job}}" class="job-panel">
+      <view>任务状态：{{job.status === 'completed' ? '本次处理完成' : (job.status === 'running' ? '自评 / 改写 / 复评中' : (job.status === 'queued' ? '等待处理' : (job.status === 'needs_review' ? '未达目标，需人工处理' : '处理已停止')))}}</view>
+      <view class="subtitle">已处理 {{job.processed_chunks}} / {{job.total_chunks}} 个片段 · 本次 {{job.submitted_chars}} 字符</view>
+      <progress percent="{{job.total_chunks ? job.processed_chunks * 100 / job.total_chunks : 0}}" stroke-width="4" activeColor="#4A61DA" />
+    </view>
+    <button wx:if="{{pending || job}}" bindtap="checkJob" loading="{{checkingJob}}" disabled="{{checkingJob}}">查询任务进度</button>
+    <view wx:if="{{jobError}}" class="error">{{jobError}}</view>
+    <button wx:if="{{pending && !running}}" size="mini" bindtap="acknowledgePending" disabled="{{confirming || loading || listError}}">已核对结果，解除待确认状态</button>
+  </view>
+
+  <view class="card">
+    <view class="title">本篇处理记录</view>
+    <view class="subtitle">最近 100 份报告中与本篇相关的记录 · 回看不调用模型</view>
+    <button class="refresh" bindtap="refreshReports" loading="{{loading}}" disabled="{{loading || !documentId}}">刷新历史报告</button>
+    <view wx:if="{{listError}}" class="error" selectable>{{listError}}</view>
+    <view wx:if="{{!loading && !listError && !reports.length}}" class="meta">暂未找到本篇报告。</view>
+    <view wx:for="{{reports}}" wx:key="id" class="report-row">
+      <view>报告 {{item.id}} · {{item.sectionLabel}} · {{item.statusLabel}}</view>
+      <view class="subtitle">{{item.timeLabel}} · {{item.total_tokens}} Tokens</view>
+      <button size="mini" data-id="{{item.id}}" bindtap="showReport">查看报告</button>
+    </view>
+  </view>
+
+  <view wx:if="{{detailLoading || detailError}}" class="card">
+    <view wx:if="{{detailLoading}}">正在读取报告…</view>
+    <view wx:if="{{detailError}}" class="error" selectable>{{detailError}}</view>
+  </view>
+  <view wx:if="{{detail}}" class="card">
+    <view class="title">处理结果 {{detail.id}}</view>
+    <view class="meta filename" selectable>{{detail.report.file_name}}</view>
+    <view class="meta">{{detail.isNaturalized ? '文稿类型' : '旧版章节'}}：{{detail.sectionLabel}}</view>
+    <view class="notice">{{detail.isNaturalized ? (detail.report.coverage === 'full' ? '整篇改写完成。请核对事实、数字和重要条款后使用。' : '本结果仅覆盖已处理的部分，请核对范围与原意后使用。') : '这是改版前保存的章节审查报告，不是自然化改写结果。'}}</view>
+    <view wx:if="{{detail.report.style_evaluation}}" class="style-evaluation">
+      <view class="heading">表达质量优先 · 模型自评</view>
+      <view class="meta">分段最低质量自评分：{{detail.report.style_evaluation.initial_min_quality}} → {{detail.report.style_evaluation.final_min_quality}} / 100</view>
+      <view class="meta">初始机械表达最高分 {{detail.report.style_evaluation.initial_max_score}} → 最终分段最高分 {{detail.report.style_evaluation.final_max_score}} / 100</view>
+      <view class="meta">{{detail.report.style_evaluation.segment_count}} 个提交分段均通过质量检查，机械表达自评分低于 10</view>
+      <view class="subtitle">这是模型对机械、模板化表达的主观自评，不是 AI 生成概率或真实 AI 率，不保证外部检测结果。</view>
+    </view>
+    <view wx:if="{{detail.isNaturalized && !detail.report.style_evaluation}}" class="subtitle">旧版结果：未进行本次模型风格自评，不标记达标。</view>
+    <view wx:if="{{detail.report.writing_references}}" class="reference-panel">
+      <view class="heading">本次表达参考</view>
+      <view wx:for="{{detail.report.writing_references.sources}}" wx:key="url" class="subtitle"><text selectable>{{item.title}}
+{{item.url}}</text></view>
+      <view class="subtitle">使用预置公开写作指南及摘要，仅借鉴表达原则；未实时检索当前文稿对应的顶刊全文，也不移植参考资料的事实或条款。</view>
+    </view>
+    <view class="meta">输入 {{detail.usage.prompt_tokens}} / 输出 {{detail.usage.completion_tokens}} / 总计 {{detail.usage.total_tokens}} Tokens</view>
+    <view wx:if="{{detail.isNaturalized}}">
+      <view class="rewrite-heading"><view class="heading">改写后的正文</view><button size="mini" bindtap="copyRewrittenText">{{textTotal > 6000 ? '复制本页' : '复制正文'}}</button></view>
+      <text class="prose rewritten-text" selectable>{{detail.report.rewritten_text}}</text>
+      <view wx:if="{{textTotal > 6000}}" class="text-pagination">
+        <view class="subtitle">当前 {{textOffset + 1}}—{{textOffset + detail.report.rewritten_text.length}} / 共 {{textTotal}} 字符</view>
+        <view class="action-row"><button size="mini" data-direction="-1" bindtap="changeTextPage" disabled="{{textLoading || textOffset === 0}}">上一页</button><button size="mini" data-direction="1" bindtap="changeTextPage" disabled="{{textLoading || textOffset + 6000 >= textTotal}}">下一页</button></view>
+      </view>
+      <view class="heading">本次改了哪里</view><view class="subtitle">最多展示前 20 项修改对照</view>
+      <view wx:for="{{detail.report.changes}}" wx:for-item="change" wx:key="changeKey" class="issue">
+        <view class="comparison-label">原文</view><text class="prose evidence" selectable>{{change.original}}</text>
+        <view class="comparison-label">改写</view><text class="prose" selectable>{{change.revised}}</text>
+        <view class="subtitle">{{change.reason}}</view>
+      </view>
+      <view wx:if="{{!detail.report.changes.length}}" class="meta">这段文字无需明显的表达调整。</view>
+      <view wx:if="{{detail.report.notes.length}}" class="heading">使用前请核对</view>
+      <text wx:for="{{detail.report.notes}}" wx:for-item="note" wx:key="*this" class="prose" selectable>• {{note}}</text>
+    </view>
+    <view wx:if="{{!detail.isNaturalized}}" wx:for="{{detail.reviews}}" wx:for-item="block" wx:key="chunk_index" class="block">
+      <view class="heading">文本块 {{block.blockNumber}}</view>
+      <view class="heading">总体评价</view>
+      <text class="prose" selectable>{{block.review.overall_assessment}}</text>
+      <view class="heading">优点</view>
+      <text wx:for="{{block.review.strengths}}" wx:for-item="strength" wx:key="*this" class="prose" selectable>• {{strength}}</text>
+      <view wx:if="{{!block.review.strengths.length}}" class="meta">未列出</view>
+      <view class="heading">问题与修改建议</view>
+      <view wx:for="{{block.review.issues}}" wx:for-item="issue" wx:key="issueKey" class="issue">
+        <view class="heading">{{issue.severityLabel}} · {{issue.category}}</view>
+        <text class="prose" selectable>问题：{{issue.problem}}</text>
+        <text class="prose evidence" selectable>原文证据：{{issue.evidence}}</text>
+        <text class="prose" selectable>原因：{{issue.reason}}</text>
+        <text class="prose" selectable>修改建议：{{issue.suggestion}}</text>
+      </view>
+      <view wx:if="{{!block.review.issues.length}}" class="meta">该块未列出问题</view>
+      <view class="heading">待核实事项</view>
+      <text wx:for="{{block.review.limitations}}" wx:for-item="limitation" wx:key="*this" class="prose" selectable>• {{limitation}}</text>
+      <view wx:if="{{!block.review.limitations.length}}" class="meta">未列出</view>
+      <view class="heading">结论</view>
+      <text class="prose" selectable>{{block.review.conclusion}}</text>
+    </view>
+  </view>
+  <view class="test-note">临时内部测试版本 · 改写后请核对原意与重要信息。</view>
+</view>

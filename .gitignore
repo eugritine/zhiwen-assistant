@@ -1,0 +1,81 @@
+# Environment secrets
+.env
+.env.*
+
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node.js
+node_modules/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+
+# Upload safety: local credentials and private configuration
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+!*.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+project.private.config.json
+
+# Uploaded documents, contracts, generated reports and runtime data
+uploads/
+contracts/
+reports/
+report_data/
+data/
+backups/
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.csv
+*.tsv
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.sql
+*.sql.gz
+*.dump
+*.rdb
+*.aof
+
+# Logs, caches, environments and dependencies
+logs/
+*.log
+*.log.*
+.cache/
+cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+ENV/
+node_modules/
+.DS_Store

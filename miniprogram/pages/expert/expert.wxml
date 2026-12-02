@@ -1,0 +1,32 @@
+<view class="container">
+  <view class="page-intro"><view class="eyebrow">真人专家润色</view><view class="title">重要的文字，值得再打磨</view><view class="subtitle">针对你的文稿用途，登记人工润色需求。</view></view>
+  <view class="card expert-price-card">
+    <view class="service-label">真人润色 · 独立服务</view>
+    <view class="service-price">¥20<text> / 千字符</text></view>
+    <view class="minimum">最低服务费 ¥50</view>
+    <view class="subtitle">按实际字符数比例计费，不按整千字进位。真人服务不包含在月度会员权益中。</view>
+  </view>
+  <view wx:if="{{!request}}" class="card">
+    <view class="title">告诉我们你的需求</view>
+    <view class="field-label">需要润色的文稿</view>
+    <picker range="{{documents}}" range-key="file_name" value="{{documentIndex < 0 ? 0 : documentIndex}}" bindchange="chooseDocument" disabled="{{loading || pending || confirming || submitting}}">
+      <view class="form-picker filename">{{documentIndex >= 0 ? documents[documentIndex].file_name : '选择已上传的文稿'}}<text>⌄</text></view>
+    </picker>
+    <view class="action-row"><button size="mini" bindtap="goUpload" disabled="{{pending || submitting}}">上传新文稿</button><button size="mini" bindtap="loadDocuments" loading="{{loading}}" disabled="{{loading || pending || submitting}}">刷新文稿</button></view>
+    <view wx:if="{{!loading && !documents.length}}" class="subtitle">暂无文稿，请先上传 PDF，再返回此页刷新。</view>
+    <view class="field-label">文稿用途</view>
+    <picker range="{{types}}" range-key="label" value="{{typeIndex}}" bindchange="chooseType" disabled="{{pending || confirming || submitting}}"><view class="form-picker">{{types[typeIndex].label}}<text>⌄</text></view></picker>
+    <view class="field-label">润色要求 <text>选填</text></view>
+    <textarea class="requirements" maxlength="2000" value="{{requirements}}" bindinput="changeRequirements" disabled="{{pending || confirming || submitting}}" placeholder="例如：保留专业术语，减少生硬表达，保持正式语气。" />
+    <view class="field-label">联系方式 <text>选填</text></view>
+    <input class="contact" maxlength="100" value="{{contact}}" bindinput="changeContact" disabled="{{pending || confirming || submitting}}" placeholder="微信号或其他方便人工确认的联系方式" />
+    <view wx:if="{{quoting}}" class="subtitle">正在按正文字符数计算报价…</view>
+    <view wx:if="{{quote}}" class="quote-panel"><view class="quote-top"><text>预估服务费</text><text class="quote-amount">¥{{price}}</text></view><view class="subtitle">正文 {{quote.char_count}} 字符 · ¥20 / 千字符 · 最低 ¥50</view><view class="subtitle">计数包含标点与正文空格，不含首尾空白。最终服务安排待人工确认。</view></view>
+    <button class="primary-btn submit-button" bindtap="submitRequest" loading="{{submitting}}" disabled="{{!quote || quoting || confirming || submitting || pending}}">登记润色需求</button>
+    <view class="notice">本地内测：仅保存需求，暂不收款、不自动派单，不会自动向专家发送文稿。</view>
+  </view>
+  <view wx:if="{{pending}}" class="card"><view class="title">先确认登记结果</view><view class="subtitle">提交结果尚未确认，请先查询，避免重复登记。</view><button class="check-button" bindtap="checkPending" loading="{{checking}}" disabled="{{checking || submitting}}">查询申请结果</button><button size="mini" bindtap="resetPending" disabled="{{checking || submitting || confirming}}">已核对，清除本地待确认状态</button></view>
+  <view wx:if="{{request}}" class="card receipt"><view class="success-icon">✓</view><view class="title">需求已登记</view><view class="subtitle">{{request.statusLabel}} · 当前未线上收款</view><view class="receipt-file filename">{{request.file_name}}</view><view class="receipt-line">正文字符数：{{request.char_count}}</view><view class="receipt-line">预估服务费：¥{{price}}</view><view class="receipt-id" selectable>申请编号：{{request.id}}</view></view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view class="test-note">内部测试账户 · 联系方式和文稿仅保存于当前服务</view>
+</view>

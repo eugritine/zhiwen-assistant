@@ -1,0 +1,8 @@
+.document-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20rpx; }
+.file-badge { padding: 7rpx 14rpx; border-radius: 8rpx; background: #EDF0FF; color: #5A6FD0; font-size: 20rpx; font-weight: 700; text-transform: uppercase; letter-spacing: 1rpx; }
+.status-badge { padding: 7rpx 16rpx; border-radius: 20rpx; color: #3B856F; background: #EDF7F2; font-size: 21rpx; }
+.document-name { font-size: 30rpx; font-weight: 600; word-break: break-all; line-height: 1.7; }
+.meta { margin-top: 12rpx; color: #76839A; line-height: 1.8; font-size: 23rpx; }
+.empty { padding: 36rpx 8rpx 12rpx; color: #7A879D; font-size: 26rpx; text-align: center; }
+.preview-panel { margin-top: 28rpx; padding-top: 20rpx; border-top: 1rpx solid #EBEFF6; }
+.preview { margin: 16rpx 0; }

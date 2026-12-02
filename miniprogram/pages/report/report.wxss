@@ -1,0 +1,37 @@
+.card-heading { display: flex; align-items: center; justify-content: space-between; }
+.card-heading .title { font-size: 34rpx; }
+.paid-badge { color: #92703C; background: #FAF3E6; border-radius: 20rpx; padding: 7rpx 16rpx; font-size: 21rpx; }
+.meta { margin-top: 14rpx; color: #748198; line-height: 1.8; font-size: 24rpx; }
+.picker { display: flex; align-items: center; justify-content: space-between; margin: 28rpx 0 22rpx; padding: 26rpx; border: 1rpx solid #E3E9F5; background: #F7F9FE; border-radius: 18rpx; }
+.picker-label { color: #75829B; font-size: 25rpx; }
+.picker-value { color: #344776; font-size: 29rpx; font-weight: 600; }
+.picker-chevron { margin-left: 18rpx; color: #7C8DB0; }
+.notice { margin: 22rpx 0; color: #866638; background: #FCF8EF; border-left: 4rpx solid #E8D5AE; }
+.refresh { margin-top: 24rpx; }
+.report-row { padding: 28rpx 0; border-bottom: 1rpx solid #EDF1F7; font-size: 27rpx; line-height: 1.8; }
+.report-row:last-child { border-bottom: none; padding-bottom: 0; }
+.report-row .subtitle { font-size: 22rpx; }
+.report-row button { margin-top: 16rpx; color: #4A61DA; background: #EEF1FF; border-color: #E2E7FC; }
+.block { margin-top: 30rpx; padding-top: 8rpx; border-top: 1rpx solid #E7ECF5; }
+.heading { margin: 28rpx 0 14rpx; font-size: 29rpx; font-weight: 700; color: #2E4267; }
+.prose { display: block; margin-top: 14rpx; font-size: 27rpx; line-height: 1.95; white-space: pre-wrap; word-break: break-word; overflow-wrap: break-word; color: #475570; }
+.issue { margin-top: 22rpx; padding: 6rpx 24rpx 26rpx; border: 1rpx solid #E6EBF5; border-radius: 20rpx; background: #FAFBFE; }
+.issue .heading { color: #5D67A3; }
+.evidence { color: #65728A; background: #F0F3F9; border-left: 4rpx solid #B5C3DE; border-radius: 0 12rpx 12rpx 0; padding: 16rpx 20rpx; font-size: 25rpx; }
+
+.rewrite-heading { display: flex; align-items: center; justify-content: space-between; margin-top: 26rpx; }
+.rewrite-heading .heading { margin: 0; }
+.rewritten-text { margin-top: 24rpx; padding: 28rpx; border-radius: 18rpx; background: #F4F8F5; color: #294A3D; }
+.comparison-label { margin-top: 22rpx; color: #7B89A0; font-size: 22rpx; font-weight: 600; }
+
+.quota-panel { padding: 24rpx; background: #F0F3FF; border-radius: 18rpx; margin-top: 24rpx; color: #425591; font-size: 25rpx; }
+.quota-panel button { margin-top: 18rpx; }
+.job-panel { margin: 24rpx 0; padding: 24rpx; border-radius: 18rpx; background: #F4F7FB; font-size: 26rpx; }
+.job-panel progress { margin-top: 20rpx; }
+.text-pagination { margin-top: 18rpx; }
+
+.style-evaluation { margin-top: 22rpx; padding: 22rpx; background: #F3F6FD; border: 1rpx solid #E4EAF6; border-radius: 18rpx; }
+.style-evaluation .heading { margin-top: 0; }
+
+.reference-panel { margin-top: 22rpx; padding: 22rpx; border-radius: 18rpx; background: #F8F9FC; word-break: break-all; }
+.reference-panel .heading { margin-top: 0; }

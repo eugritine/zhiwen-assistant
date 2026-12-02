@@ -1,0 +1,34 @@
+.steps { display: flex; align-items: center; margin: 0 6rpx 28rpx; }
+.step { display: flex; align-items: center; color: #7B879E; font-size: 22rpx; white-space: nowrap; }
+.step-number { width: 36rpx; height: 36rpx; line-height: 36rpx; text-align: center; background: #E8ECF4; border-radius: 50%; margin-right: 10rpx; font-size: 21rpx; }
+.step.active { color: #4A61DA; font-weight: 600; }
+.step.active .step-number { background: #4A61DA; color: white; }
+.step-line { flex: 1; min-width: 12rpx; height: 1rpx; background: #D9E0EC; margin: 0 16rpx; }
+button.file-picker { padding: 38rpx 20rpx; border: 2rpx dashed #C8D2F4; border-radius: 22rpx; background: #F8F9FF; text-align: center; }
+.pdf-mark { width: 92rpx; height: 112rpx; line-height: 112rpx; margin: 0 auto 22rpx; border: 2rpx solid #D8DFFD; border-radius: 12rpx 28rpx 12rpx 12rpx; background: #E9EDFF; color: #5A6FCE; font-size: 26rpx; letter-spacing: 2rpx; }
+.choose-title { color: #344878; font-size: 30rpx; font-weight: 600; }
+.choose-hint { color: #7885A0; font-size: 22rpx; margin-top: 10rpx; font-weight: 400; }
+.file-info { display: flex; align-items: center; margin-top: 24rpx; padding: 22rpx; border-radius: 16rpx; background: #F6F8FC; }
+.selected-mark { flex-shrink: 0; padding: 12rpx 9rpx; border-radius: 8rpx; color: #6578CD; background: #E8ECFC; font-size: 19rpx; font-weight: 700; }
+.file-description { flex: 1; min-width: 0; padding-left: 18rpx; font-size: 25rpx; }
+.file-description .subtitle { margin-top: 4rpx; font-size: 22rpx; }
+.upload-button { margin-top: 28rpx; }
+.upload-status { margin-top: 24rpx; }
+.upload-hint { margin-top: 22rpx; color: #7A869C; font-size: 23rpx; line-height: 1.8; }
+.result-card { border-color: #DDEDE8; }
+.success-row { display: flex; align-items: center; }
+.success-row .title { font-size: 34rpx; }
+.success-row .subtitle { font-size: 23rpx; margin-top: 6rpx; }
+.success-mark { flex-shrink: 0; width: 64rpx; height: 64rpx; line-height: 64rpx; text-align: center; border-radius: 50%; background: #E8F6EF; color: #35886C; margin-right: 18rpx; font-size: 34rpx; }
+.result-filename { margin-top: 28rpx; font-size: 25rpx; color: #5E6E88; }
+.metrics { display: flex; margin: 28rpx 0; padding: 24rpx 0; border-top: 1rpx solid #EEF1F6; border-bottom: 1rpx solid #EEF1F6; }
+.metrics > view { flex: 1; min-width: 0; text-align: center; }
+.metrics > view + view { border-left: 1rpx solid #E8EDF5; }
+.metric-value { font-size: 34rpx; font-weight: 700; color: #293C60; line-height: 1.4; }
+.metric-size { font-size: 27rpx; line-height: 1.76; }
+.metric-label { margin-top: 8rpx; color: #7B879C; font-size: 21rpx; }
+.result-tip { text-align: center; font-size: 23rpx; }
+.preview-header { display: flex; align-items: center; justify-content: space-between; margin: 32rpx 0 16rpx; }
+.preview-title { font-weight: 600; font-size: 27rpx; }
+.preview-header text { color: #8A96AB; font-size: 21rpx; }
+.document-id { color: #8A96AB; font-size: 21rpx; margin-top: 20rpx; }

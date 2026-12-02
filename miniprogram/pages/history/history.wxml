@@ -1,0 +1,30 @@
+<view class="container">
+  <view class="page-intro"><view class="eyebrow">文稿工作台</view><view class="title">每一次修改，都更像你</view><view class="subtitle">回看文章和建议，慢慢找到自己的表达。</view></view>
+  <view class="card">
+    <view class="title">已上传文档</view>
+    <view class="subtitle">最近 100 份 · 最新上传优先显示</view>
+    <view class="action-row"><button class="refresh" bindtap="refreshDocuments" loading="{{loading}}" disabled="{{loading}}">{{loading ? '正在读取' : '刷新文档列表'}}</button>
+    <button class="primary-btn" bindtap="goUpload">上传新 PDF</button></view>
+    <view wx:if="{{error}}" class="error" selectable>{{error}}</view>
+    <view wx:if="{{error && documents.length}}" class="subtitle">刷新失败，以下保留上次读取的记录。</view>
+    <view wx:if="{{!loading && !error && !documents.length}}" class="empty">暂无文档，先上传一份 PDF。</view>
+  </view>
+
+  <view wx:for="{{documents}}" wx:key="id" class="card">
+    <view class="document-top"><text class="file-badge">{{item.file_type}}</text><text class="status-badge">{{item.displayStatus}}</text></view>
+    <view class="document-name" selectable>{{item.file_name}}</view>
+    <view class="meta">文档编号：{{item.id}} · {{item.file_type}} · {{item.displaySize}}</view>
+    <view class="meta">页数：{{item.page_count === null ? '未知' : item.page_count}} · 提取字符数：{{item.word_count === null ? '未知' : item.word_count}}</view>
+    <view class="action-row"><button class="preview-button" size="mini" data-id="{{item.id}}" bindtap="showPreview" disabled="{{loading || (previewLoading && previewId === item.id)}}">{{previewLoading && previewId === item.id ? '正在读取正文' : '查看正文预览'}}</button>
+    <button class="primary-btn preview-button" size="mini" data-id="{{item.id}}" bindtap="goReview" disabled="{{loading}}">自然化改写</button></view>
+    <view wx:if="{{previewId === item.id}}" class="preview-panel">
+      <view class="subtitle">正文预览（前 3000 字符）</view>
+      <view wx:if="{{previewLoading}}" class="meta">正在读取…</view>
+      <view wx:elif="{{previewError}}" class="error" selectable>{{previewError}}</view>
+      <text wx:else class="preview" selectable>{{preview || '文档暂无可显示的正文'}}</text>
+      <view wx:if="{{previewTruncated}}" class="subtitle">仅显示开头部分，完整正文仍保存在后端。</view>
+      <button size="mini" bindtap="closePreview">收起预览</button>
+    </view>
+  </view>
+  <view class="test-note">内部测试版本 · 自然化改写需单独确认</view>
+</view>

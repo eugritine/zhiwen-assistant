@@ -1,0 +1,48 @@
+<view class="container">
+  <view class="page-intro">
+    <view class="eyebrow">文稿去 AI 味</view>
+    <view class="title">上传你的文章</view>
+    <view class="subtitle">少一点模板感，从你写下的原文开始。</view>
+  </view>
+  <view class="steps">
+    <view class="step active"><text class="step-number">1</text><text>上传文稿</text></view>
+    <view class="step-line"></view>
+    <view class="step"><text class="step-number">2</text><text>选择类型</text></view>
+    <view class="step-line"></view>
+    <view class="step"><text class="step-number">3</text><text>改写结果</text></view>
+  </view>
+  <view class="card">
+    <button class="file-picker" bindtap="choosePdf" disabled="{{choosing || uploading}}" loading="{{choosing}}">
+      <view class="pdf-mark">PDF</view>
+      <view class="choose-title">{{file ? '重新选择文稿' : '选择 PDF 文件'}}</view>
+      <view class="choose-hint">支持文字版 PDF · 最大 30 MB</view>
+    </button>
+    <view wx:if="{{file}}" class="file-info">
+      <view class="selected-mark">PDF</view>
+      <view class="file-description"><view class="filename">{{file.name}}</view><view class="subtitle">{{file.displaySize}} · 已选择</view></view>
+    </view>
+    <button class="primary-btn upload-button" bindtap="uploadPdf" loading="{{uploading}}" disabled="{{!file || choosing || uploading || result}}">{{result ? '上传解析已完成' : (uploading ? '正在上传并解析' : '上传并解析文稿')}}</button>
+    <view wx:if="{{uploading}}" class="upload-status">
+      <progress percent="{{progress}}" show-info stroke-width="4" activeColor="#4A61DA" />
+      <view class="subtitle">{{progress >= 100 ? '传输完成，正在等待解析结果…' : '正在传输文稿，请稍候…'}} 请留在本页。</view>
+    </view>
+    <view class="upload-hint">上传仅解析原文，不产生 自然化改写费用。扫描版 PDF 暂不支持识别。</view>
+    <view wx:if="{{error}}" class="error" selectable>{{error}}</view>
+  </view>
+
+  <view wx:if="{{result}}" class="card result-card">
+    <view class="success-row"><view class="success-mark">✓</view><view><view class="title">文章已准备好</view><view class="subtitle">原文已读好，接下来让表达更自然</view></view></view>
+    <view class="result-filename filename" selectable>{{result.file_name}}</view>
+    <view class="metrics">
+      <view><view class="metric-value">{{result.page_count === null ? '—' : result.page_count}}</view><view class="metric-label">文稿页数</view></view>
+      <view><view class="metric-value">{{result.word_count}}</view><view class="metric-label">提取字符</view></view>
+      <view><view class="metric-value metric-size">{{resultSize}}</view><view class="metric-label">文件大小</view></view>
+    </view>
+    <button class="primary-btn" bindtap="goReview" disabled="{{uploading}}">选择类型并改写</button>
+    <view class="subtitle result-tip">付费改写会在你确认后开始。</view>
+    <view class="preview-header"><view class="preview-title">正文预览</view><text>前 500 字符</text></view>
+    <text class="preview" selectable>{{result.content_preview}}</text>
+    <view class="document-id">文档编号 {{result.document_id}} · 解析完成</view>
+  </view>
+  <view class="test-note">内部测试版本 · 暂未接入微信登录</view>
+</view>

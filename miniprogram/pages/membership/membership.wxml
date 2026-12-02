@@ -1,0 +1,22 @@
+<view class="container">
+  <view class="page-intro"><view class="eyebrow">智文会员</view><view class="title">让好表达，不被字数打断</view><view class="subtitle">论文、合同、项目书，都可以慢慢写好。</view></view>
+  <view class="card member-card">
+    <view class="member-label">月度会员</view>
+    <view class="price"><text class="currency">¥</text>9.90<text class="period"> / 月</text></view>
+    <view class="member-benefit">不设单次改写总字数上限</view>
+    <view class="subtitle">长文后台分段处理 · 进度随时可查 · 结果分页回看</view>
+    <view class="status-label">{{status ? (status.is_member ? '会员已生效' : '当前为普通用户') : '正在读取状态…'}}</view>
+    <view wx:if="{{status && status.is_member}}" class="subtitle">有效期至 {{expires}}</view>
+  </view>
+  <view class="card">
+    <view class="title">两种方式，同样认真</view>
+    <view class="benefit-row"><text>普通用户</text><text>每次最多 2000 字符</text></view>
+    <view class="benefit-row"><text>月度会员</text><text>整篇提交，分段改写</text></view>
+    <view class="subtitle">普通用户仅处理文稿前 2000 字符。会员不限制改写总字数，单个上传文件仍需在 30 MB 内。</view>
+    <button disabled class="payment-button">本地内测，暂未开放收款</button>
+    <view class="subtitle">本阶段由管理员开通测试会员，不会扣款或自动续费。正式支付将在后续接入。</view>
+    <button class="refresh" bindtap="refresh" loading="{{loading}}" disabled="{{loading}}">刷新会员状态</button>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+  </view>
+  <view class="test-note">当前为内部测试账户，尚未接入微信登录</view>
+</view>

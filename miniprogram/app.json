@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/upload/upload",
+    "pages/history/history",
+    "pages/report/report",
+    "pages/membership/membership",
+    "pages/expert/expert"
+  ],
+  "window": {
+    "navigationBarTitleText": "智文助手",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F3F5F9"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

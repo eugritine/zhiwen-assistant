@@ -1,0 +1,47 @@
+<view class="container home">
+  <view class="brand-row">
+    <view class="brand-mark">文</view>
+    <view class="brand-name">智文助手</view>
+    <view class="brand-tag">去 AI 味专家</view>
+  </view>
+
+  <view class="hero">
+    <view class="hero-orbit orbit-one"></view>
+    <view class="hero-orbit orbit-two"></view>
+    <view class="hero-content">
+      <view class="hero-label">文字不必千篇一律</view>
+      <view class="hero-title">少一点 AI 味<text class="hero-dot">，</text><view>多一点你的表达</view></view>
+      <view class="hero-subtitle">论文、合同、项目书，让文字少些模板感。</view>
+      <view class="hero-pills"><text>自然表达</text><text>具体建议</text><text>保留原意</text></view>
+    </view>
+  </view>
+
+  <view class="section-label">从这里，让文章更像你</view>
+  <view class="card entry main-entry" bindtap="goUpload" hover-class="card-pressed">
+    <view class="entry-icon paper-icon"><view class="paper-sheet"><view></view><view></view><view></view></view></view>
+    <view class="entry-body"><view class="entry-title">文稿去 AI 味</view><view class="subtitle">减少模板感和机械表达，获得改写正文</view></view>
+    <view class="entry-arrow">›</view>
+  </view>
+  <view class="card entry expert-entry" bindtap="goExpert" hover-class="card-pressed">
+    <view class="entry-icon expert-icon"><text>人</text></view>
+    <view class="entry-body"><view class="entry-title">真人专家润色</view><view class="subtitle">¥20 / 千字符 · ¥50 起，登记专属润色需求</view></view>
+    <view class="entry-arrow">›</view>
+  </view>
+  <view class="card entry" bindtap="goHistory" hover-class="card-pressed">
+    <view class="entry-icon archive-icon"><view class="archive-box"></view></view>
+    <view class="entry-body"><view class="entry-title">历史处理记录</view><view class="subtitle">回看已上传文档与处理结果</view></view>
+    <view class="entry-arrow">›</view>
+  </view>
+
+  <view class="card membership-entry" bindtap="goMembership" hover-class="card-pressed">
+    <view><view class="entry-title">智文会员 · ¥9.90 / 月</view><view class="subtitle">普通用户每次 2000 字符，会员支持长文整篇处理</view></view><text class="entry-arrow">›</text>
+  </view>
+  <view class="workflow">
+    <view><text class="workflow-number">01</text><text>上传文稿</text></view>
+    <view class="workflow-line"></view>
+    <view><text class="workflow-number">02</text><text>选择类型</text></view>
+    <view class="workflow-line"></view>
+    <view><text class="workflow-number">03</text><text>获取改写</text></view>
+  </view>
+  <view class="home-footer">好文章，有逻辑，也有你自己的语气。</view>
+</view>
