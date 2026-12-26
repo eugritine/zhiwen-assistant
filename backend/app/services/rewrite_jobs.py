@@ -19,7 +19,7 @@ def job_payload(job):
 
 
 async def interrupt_unfinished_jobs():
-    # 本地单进程版本：进程重启后不重放模型请求，避免未知结果重复计费。
+    # 重启后不重发模型请求，以免重复计费。
     async with AsyncSessionLocal() as db:
         ids = (await db.execute(select(RewriteJob.id).where(
             RewriteJob.status.in_(["queued", "running"])))).scalars().all()
@@ -97,7 +97,6 @@ async def run_rewrite_job(job_id):
     chunks = chunk_text(source, max_chars=6000, overlap=0)
     try:
         for chunk in chunks:
-            # 只有用户确认创建任务后才会执行本循环。
             generated = await improve_with_style_gate(chunk["content"], kind)
             generated['quality_passed'] = is_delivery_eligible(generated, chunk['content'])
             async with AsyncSessionLocal() as db:
@@ -117,7 +116,6 @@ async def run_rewrite_job(job_id):
                 return
         await finish_job(job_id)
     except asyncio.CancelledError:
-        # 已完成的分段结果已保存；未知的模型响应不自动重试。
         raise
     except Exception:
         await finish_job(job_id, "改写中断；草稿保留在后台且未交付。失败也可能产生模型费用，请先核对记录，勿直接重复提交")

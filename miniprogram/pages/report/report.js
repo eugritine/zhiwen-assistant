@@ -275,6 +275,6 @@ Page({
     ['_listTask', '_detailTask', '_reviewTask', '_planTask', '_jobTask', '_textTask'].forEach(key => {
       if (this[key]) this[key].abort();
     });
-    // 中止连接无法取消后端执行，pending 保留，回到页面后先核对报告。
+    // 断开连接后任务还会继续，保留 pending 供下次查询。
   }
 });

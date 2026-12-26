@@ -1,9 +1,7 @@
-
 import re
 from typing import Any
 
 
-# 论文常见章节及其别名
 SECTION_PATTERNS = {
     "abstract": [
         r"abstract",
@@ -66,8 +64,6 @@ SECTION_PATTERNS = {
 
 
 def normalize_heading(line: str) -> str:
-    """清理章节标题。"""
-
     line = line.strip()
 
     line = re.sub(r"\s+", " ", line)
@@ -80,24 +76,13 @@ def normalize_heading(line: str) -> str:
 
 
 def detect_heading(line: str) -> str | None:
-    """
-    识别独立成行的论文标题。
-
-    支持：
-    Abstract
-    1 Introduction
-    1. Introduction
-    2.1 Dataset
-    IV. Experiments
-    References
-    """
+    """匹配单独成行的章节标题，可带阿拉伯数字或罗马数字编号。"""
 
     normalized = normalize_heading(line)
 
     if not normalized:
         return None
 
-    # 章节编号允许存在，也允许不存在
     prefix = (
         r"(?:(?:"
         r"\d+(?:\.\d+)*"
@@ -106,9 +91,7 @@ def detect_heading(line: str) -> str | None:
     )
 
     for section_name, patterns in SECTION_PATTERNS.items():
-
         for pattern in patterns:
-
             expression = (
                 r"^"
                 + prefix
@@ -129,11 +112,7 @@ def detect_heading(line: str) -> str | None:
 
 
 def extract_sections(text: str) -> dict[str, Any]:
-    """
-    识别论文结构并提取章节正文。
-
-    保留原文字符位置，供后续 AI 审查定位使用。
-    """
+    """提取章节正文。原文起始偏移量从标题行算起。"""
 
     if not isinstance(text, str):
         raise TypeError("论文正文必须是字符串")
@@ -146,7 +125,6 @@ def extract_sections(text: str) -> dict[str, Any]:
             "recognized_count": 0,
         }
 
-    # 记录每行的原文位置
     lines = text.splitlines(keepends=True)
 
     headings = []
@@ -154,11 +132,9 @@ def extract_sections(text: str) -> dict[str, Any]:
     position = 0
 
     for line in lines:
-
         section_name = detect_heading(line)
 
         if section_name:
-
             headings.append({
                 "section_name": section_name,
                 "heading": line.strip(),
@@ -168,17 +144,14 @@ def extract_sections(text: str) -> dict[str, Any]:
 
         position += len(line)
 
-    # 过滤明显重复的 Abstract 和 References 标题
     filtered = []
 
     seen_boundary_sections = set()
 
     for heading in headings:
-
         name = heading["section_name"]
 
         if name in ("abstract", "references"):
-
             if name in seen_boundary_sections:
                 continue
 
@@ -188,7 +161,6 @@ def extract_sections(text: str) -> dict[str, Any]:
 
     headings = filtered
 
-    # 提取标题候选内容
     if headings:
         title_candidate = text[
             :headings[0]["start_char"]
@@ -200,17 +172,13 @@ def extract_sections(text: str) -> dict[str, Any]:
 
     sections = []
 
-    # 按照章节标题确定章节边界
     for index, heading in enumerate(headings):
-
         content_start = heading["end_char"]
 
         if index + 1 < len(headings):
-
             content_end = headings[index + 1]["start_char"]
 
         else:
-
             content_end = len(text)
 
         content = text[
@@ -227,11 +195,9 @@ def extract_sections(text: str) -> dict[str, Any]:
             "char_count": len(content),
         })
 
-    # 统计章节
     summary = {}
 
     for section in sections:
-
         name = section["section_name"]
 
         summary[name] = summary.get(name, 0) + 1

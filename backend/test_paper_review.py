@@ -1,4 +1,3 @@
-
 import asyncio
 import json
 
@@ -14,12 +13,9 @@ from backend.app.services.paper_review import review_paper_section
 
 
 async def main():
-
     print("\n========== TARC 论文 AI 审查 ==========")
 
-    # 1. 从 MySQL 读取论文
     async with AsyncSessionLocal() as db:
-
         result = await db.execute(
             select(Document).where(Document.id == 1)
         )
@@ -35,10 +31,8 @@ async def main():
     print("论文名称：", document.file_name)
     print("正文长度：", len(paper_text))
 
-    # 2. 识别论文结构
     structure = extract_sections(paper_text)
 
-    # 3. 提取 Abstract
     abstract = next(
         (
             item for item in structure["sections"]
@@ -59,7 +53,6 @@ async def main():
         print("摘要内容为空")
         return
 
-    # 4. 调用 DeepSeek
     print("\n正在调用 DeepSeek 审查摘要，请稍候...")
 
     result = await review_paper_section(
@@ -67,7 +60,6 @@ async def main():
         section_content=abstract_text,
     )
 
-    # 5. 输出审查报告
     report = result["review"]
 
     print("\n========== AI 审查结果 ==========")
@@ -85,7 +77,6 @@ async def main():
     for index, issue in enumerate(
         report.get("issues", []), 1
     ):
-
         print(f"\n问题 {index}")
 
         print("类别：", issue.get("category"))
@@ -111,7 +102,6 @@ async def main():
         indent=2,
     ))
 
-    # 6. 保存本地审查结果
     output_dir = Path("docs/reports")
     output_dir.mkdir(parents=True, exist_ok=True)
 

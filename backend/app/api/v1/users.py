@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -15,12 +14,7 @@ router = APIRouter(
 )
 
 
-# =====================================
-# 1. 用户创建请求数据
-# =====================================
-
 class UserCreate(BaseModel):
-
     openid: str = Field(
         min_length=1,
         max_length=128,
@@ -34,17 +28,11 @@ class UserCreate(BaseModel):
     )
 
 
-# =====================================
-# 2. 创建用户
-# =====================================
-
 @router.post("/", status_code=201)
 async def create_user(
     data: UserCreate,
     db: AsyncSession = Depends(get_db),
 ):
-
-    # 检查用户是否已经存在
     result = await db.execute(
         select(User).where(
             User.openid == data.openid
@@ -59,7 +47,6 @@ async def create_user(
             detail="用户已经存在",
         )
 
-    # 创建用户对象
     user = User(
         openid=data.openid,
         nickname=data.nickname,
@@ -90,15 +77,10 @@ async def create_user(
     }
 
 
-# =====================================
-# 3. 查询用户列表
-# =====================================
-
 @router.get("/")
 async def get_users(
     db: AsyncSession = Depends(get_db),
 ):
-
     result = await db.execute(
         select(User).order_by(
             User.id.desc()
@@ -122,16 +104,11 @@ async def get_users(
     }
 
 
-# =====================================
-# 4. 查询单个用户
-# =====================================
-
 @router.get("/{user_id}")
 async def get_user(
     user_id: int,
     db: AsyncSession = Depends(get_db),
 ):
-
     user = await db.get(
         User,
         user_id,

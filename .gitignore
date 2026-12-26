@@ -1,25 +1,4 @@
-# Environment secrets
-.env
-.env.*
-
-!.env.example
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-.pytest_cache/
-
-# Node.js
-node_modules/
-
-# Logs
-*.log
-
-# Temporary files
-*.tmp
-
-# Upload safety: local credentials and private configuration
+# Local configuration and credentials
 .env
 .env.*
 *.env
@@ -34,7 +13,7 @@ credentials.json
 service-account*.json
 project.private.config.json
 
-# Uploaded documents, contracts, generated reports and runtime data
+# Documents and runtime data
 uploads/
 contracts/
 reports/
@@ -62,11 +41,13 @@ backups/
 
 # Logs, caches, environments and dependencies
 logs/
+*.tmp
 *.log
 *.log.*
 .cache/
 cache/
 __pycache__/
+*.pyc
 *.py[cod]
 .pytest_cache/
 .mypy_cache/

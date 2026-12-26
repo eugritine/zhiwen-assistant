@@ -1,12 +1,9 @@
-
 from pathlib import Path
 from pypdf import PdfReader
 
 
 def parse_pdf(file_path: str) -> dict:
-    """
-    解析 PDF 文件，提取每一页的文本。
-    """
+    """按页提取文本，页码从 1 开始。"""
 
     path = Path(file_path)
 

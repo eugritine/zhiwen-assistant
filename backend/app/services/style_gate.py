@@ -1,4 +1,4 @@
-"""模型对表达风格的主观自评，不是 AI 来源检测，也不是生成概率。"""
+"""按编辑质量和机械表达程度筛选改写结果。"""
 import json
 import math
 import re
@@ -69,7 +69,7 @@ async def assess_style(text, document_type, original=None):
 
 
 def same_numbers(original, candidate):
-    # 仅作可验证的数字保留检查，不等于已验证所有事实或法律含义。
+    # 按出现次数比对数字，忽略顺序。
     pattern = r'\d+(?:[.,]\d+)*'
     return Counter(re.findall(pattern, original)) == Counter(re.findall(pattern, candidate))
 
@@ -81,11 +81,11 @@ async def improve_with_style_gate(original, document_type):
     baseline = initial['assessment']
     quality_floor = max(MIN_QUALITY_SCORE, baseline['quality_score'])
     history = [{'round': 0, **baseline, 'numbers_preserved': True}]
-    # 即使原稿的机械表达分已经低于10，也先执行一次参考规范驱动的编辑校对。
     best = {'rewritten_text': original, 'changes': [], 'notes': []}
     best_assessment = baseline
     passed = False
     feedback = baseline['observations'] + ['优先提高专业表达与可读性，不能为了降低机械表达评分牺牲准确性。']
+    # 原稿风格分达标也要改写一次。
     for round_number in range(1, MAX_REWRITE_ROUNDS + 1):
         generated = await naturalize_text(original, document_type, feedback=feedback)
         for key in ['prompt_tokens', 'completion_tokens', 'total_tokens']:
@@ -102,7 +102,6 @@ async def improve_with_style_gate(original, document_type):
         quality_ok = (numbers and assessment['meaning_preserved'] and not assessment['critical_issues']
                       and assessment['quality_score'] >= quality_floor)
         history.append({'round': round_number, **assessment, 'numbers_preserved': numbers, 'quality_ok': quality_ok})
-        # 候选优先按质量选择；不能用低机械分抵消质量下降。
         if quality_ok and (assessment['quality_score'] > best_assessment['quality_score'] or
                            (assessment['quality_score'] == best_assessment['quality_score'] and assessment['style_score'] < best_assessment['style_score'])):
             best, best_assessment = generated['result'], assessment
@@ -124,7 +123,7 @@ async def improve_with_style_gate(original, document_type):
 
 
 def is_delivery_eligible(item, original):
-    """交付时再次检查，不能只信任单个 passed 标记。"""
+    """交付前对照原文复核数字、评分和含义保留情况。"""
     try:
         evaluation = item['style_evaluation']
         style = evaluation['final_score']

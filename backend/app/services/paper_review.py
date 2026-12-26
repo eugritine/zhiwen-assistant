@@ -1,18 +1,12 @@
-
 import json
 import re
 from typing import Any
 
 from backend.app.services.deepseek_client import chat_completion
-
-
-# =====================================================
-# 1. 学术论文审查系统 Prompt
-# =====================================================
-
 from backend.app.services.naturalize import CORE_PROMPT
 
-# 保留旧接口字段，任务目标与新的自然化接口一致；历史报告无需迁移。
+
+# 旧版报告页依赖这些字段。
 SYSTEM_PROMPT = CORE_PROMPT + """
 为兼容已有报告展示，返回完整 JSON：
 {
@@ -27,23 +21,15 @@ SYSTEM_PROMPT = CORE_PROMPT + """
 """
 
 
-# =====================================================
-# 2. JSON解析和格式检查
-# =====================================================
-
 def parse_review_json(content: str) -> dict[str, Any]:
-    """
-    安全解析DeepSeek返回的JSON。
-    """
+    """解析审查报告，兼容 Markdown 代码块和 JSON 前后的说明文字。"""
 
     if not content or not content.strip():
         raise ValueError("DeepSeek返回内容为空")
 
     content = content.strip()
 
-    # 兼容Markdown代码围栏
     if content.startswith("```"):
-
         content = re.sub(
             r"^```(?:json)?\s*",
             "",
@@ -57,13 +43,10 @@ def parse_review_json(content: str) -> dict[str, Any]:
             content,
         )
 
-    # 优先完整解析
     try:
         result = json.loads(content)
 
     except json.JSONDecodeError:
-
-        # 尝试提取JSON对象
         start = content.find("{")
         end = content.rfind("}")
 
@@ -85,7 +68,6 @@ def parse_review_json(content: str) -> dict[str, Any]:
     if not isinstance(result, dict):
         raise ValueError("审查结果必须是JSON对象")
 
-    # 检查必需字段
     required_fields = [
         "overall_assessment",
         "strengths",
@@ -95,13 +77,11 @@ def parse_review_json(content: str) -> dict[str, Any]:
     ]
 
     for field in required_fields:
-
         if field not in result:
             raise ValueError(
                 f"审查结果缺少字段：{field}"
             )
 
-    # 检查字段类型
     if not isinstance(result["overall_assessment"], str):
         raise ValueError("overall_assessment必须是字符串")
 
@@ -117,7 +97,6 @@ def parse_review_json(content: str) -> dict[str, Any]:
     if not isinstance(result["conclusion"], str):
         raise ValueError("conclusion必须是字符串")
 
-    # 检查每条问题的字段
     issue_fields = [
         "category",
         "severity",
@@ -135,14 +114,12 @@ def parse_review_json(content: str) -> dict[str, Any]:
     }
 
     for index, issue in enumerate(result["issues"]):
-
         if not isinstance(issue, dict):
             raise ValueError(
                 f"第{index + 1}条问题不是JSON对象"
             )
 
         for field in issue_fields:
-
             if field not in issue:
                 raise ValueError(
                     f"第{index + 1}条问题缺少字段：{field}"
@@ -156,24 +133,11 @@ def parse_review_json(content: str) -> dict[str, Any]:
     return result
 
 
-# =====================================================
-# 3. 论文单章节AI审查
-# =====================================================
-
 async def review_paper_section(
     section_name: str,
     section_content: str,
 ) -> dict[str, Any]:
-    """
-    调用DeepSeek审查论文的指定章节。
-
-    参数：
-        section_name：章节名称
-        section_content：章节正文
-
-    返回：
-        结构化审查报告和Token统计
-    """
+    """返回章节审查报告和 token 用量。"""
 
     if not isinstance(section_content, str):
         raise TypeError("论文正文必须是字符串")
@@ -183,7 +147,6 @@ async def review_paper_section(
     if not section_content:
         raise ValueError("论文内容不能为空")
 
-    # 防止单次输入过长
     if len(section_content) > 12000:
         raise ValueError(
             "当前章节超过12000字符，请先进行文本分块"
@@ -210,7 +173,6 @@ async def review_paper_section(
         },
     ]
 
-    # 调用DeepSeek
     result = await chat_completion(
         messages=messages,
         temperature=0.1,
@@ -220,7 +182,6 @@ async def review_paper_section(
         },
     )
 
-    # 检查模型输出是否被截断
     finish_reason = result.get("finish_reason")
 
     if finish_reason == "length":
@@ -230,12 +191,10 @@ async def review_paper_section(
             "请缩短审查内容或调整输出长度。"
         )
 
-    # 解析JSON
     parsed = parse_review_json(
         result["content"]
     )
 
-    # 返回标准结构
     return {
         "section_name": section_name,
 
@@ -255,24 +214,10 @@ async def review_paper_section(
     }
 
 
-# =====================================================
-# 4. 多章节审查
-# =====================================================
-
 async def review_multiple_sections(
     sections: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """
-    逐章节审查论文。
-
-    sections格式：
-    [
-        {
-            "section_name": "Introduction",
-            "content": "论文正文..."
-        }
-    ]
-    """
+    """依次审查各节并汇总 token 用量。每节包含 section_name 和 content。"""
 
     if not sections:
         raise ValueError("没有可审查的论文章节")
@@ -282,7 +227,6 @@ async def review_multiple_sections(
     total_tokens = 0
 
     for section in sections:
-
         section_name = section.get(
             "section_name",
             "Unknown",

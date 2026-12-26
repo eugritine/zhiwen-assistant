@@ -56,7 +56,7 @@ class ExpertRequestBody(BaseModel):
 
 @router.post("/requests", status_code=201)
 async def create_request(body: ExpertRequestBody, user_id: int, db: AsyncSession = Depends(get_db)):
-    # 锁定本地测试用户以串行处理重复提交；不接受前端传来的会员/已付款状态。
+    # 同一用户的申请串行处理，防止并发提交时重复登记。
     user = (await db.execute(select(User).where(User.id == user_id).with_for_update())).scalar_one_or_none()
     if user is None or user.status != "active":
         raise HTTPException(status_code=404, detail="内部测试用户不存在或不可用")

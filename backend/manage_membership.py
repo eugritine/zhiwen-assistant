@@ -1,4 +1,4 @@
-"""仅限本机操作；不提供可由小程序调用的会员开通接口。"""
+"""在本机查询、开通或撤销测试会员资格。"""
 import argparse
 import asyncio
 from datetime import datetime, UTC

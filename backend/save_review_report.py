@@ -1,4 +1,3 @@
-
 import json
 import asyncio
 
@@ -11,17 +10,14 @@ from backend.app.models.document import Document
 from backend.app.models.review_report import ReviewReport
 
 
-# 已有 AI 审查报告
 REPORT_FILE = Path(
     "docs/reports/tarc_abstract_review.json"
 )
 
 
 async def main():
-
     print("\n========== 保存 AI 审查报告 ==========")
 
-    # 1. 检查报告文件
     if not REPORT_FILE.exists():
         print("审查报告文件不存在：", REPORT_FILE)
         return
@@ -29,7 +25,6 @@ async def main():
     with REPORT_FILE.open("r", encoding="utf-8") as f:
         report_data = json.load(f)
 
-    # 2. 提取报告和 Token 信息
     review = report_data.get("review")
     usage = report_data.get("usage", {})
 
@@ -43,10 +38,7 @@ async def main():
         print("报告缺少模型名称")
         return
 
-    # 3. 连接 MySQL
     async with AsyncSessionLocal() as db:
-
-        # 查询原始论文
         result = await db.execute(
             select(Document).where(
                 Document.id == 1
@@ -59,7 +51,6 @@ async def main():
             print("没有找到文档 ID 1")
             return
 
-        # 4. 创建报告数据库记录
         report = ReviewReport(
             user_id=document.user_id,
             document_id=document.id,

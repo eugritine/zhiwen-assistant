@@ -1,4 +1,4 @@
-"""独立的本地管理员身份；小程序 user_id 不授予任何后台权限。"""
+"""本地管理后台使用独立于小程序用户的会话。"""
 import hashlib
 import hmac
 import secrets

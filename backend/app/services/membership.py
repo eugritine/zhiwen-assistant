@@ -1,4 +1,4 @@
-"""本地内测会员规则。无付款、无前端开通接口。所有时间以 UTC 保存。"""
+"""会员到期时间按 UTC 存储。"""
 from calendar import monthrange
 from datetime import datetime, UTC
 from fastapi import HTTPException

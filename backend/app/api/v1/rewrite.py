@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
@@ -8,7 +7,6 @@ router = APIRouter(
 )
 
 
-# 用户提交的数据格式
 class RewriteRequest(BaseModel):
     text: str = Field(
         min_length=1,
@@ -27,10 +25,8 @@ class RewriteRequest(BaseModel):
     )
 
 
-# 文本自然化接口
 @router.post("/text")
 async def rewrite_text(request: RewriteRequest):
-
     original_text = request.text.strip()
 
     if not original_text:
@@ -39,9 +35,6 @@ async def rewrite_text(request: RewriteRequest):
             "message": "文本不能为空",
             "data": None
         }
-
-    # 当前使用 Mock 模式
-    # 暂时不调用真实大模型
 
     return {
         "code": 0,
@@ -58,7 +51,6 @@ async def rewrite_text(request: RewriteRequest):
     }
 
 
-# 文档自然化：用户确认后只处理指定的一个片段，不自动处理全文。
 import json
 from typing import Literal
 
@@ -106,7 +98,7 @@ async def naturalize_document(
     if not is_delivery_eligible(generated, chunk['content']):
         raise HTTPException(status_code=409, detail='模型风格自评未达目标，未生成交付结果，请使用任务流程或人工处理')
     usage = generated["usage"]
-    # completed 仅表示本文档全部片段已在本次覆盖；非首块也不误报全文完成。
+    # 单次请求只处理一个片段，多片段文档始终标为 partial。
     status = "completed" if len(chunks) == 1 else "partial"
     report_data = {
         "task_type": "naturalize", "document_type": document_type,

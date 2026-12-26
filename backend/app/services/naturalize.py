@@ -1,4 +1,4 @@
-"""按文稿用途自然化改写；不评判文本是否由 AI 生成。"""
+"""按文稿类型改写正文，返回修改对照和复核提示。"""
 import json
 from typing import Any
 

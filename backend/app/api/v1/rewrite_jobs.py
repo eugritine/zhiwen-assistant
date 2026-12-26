@@ -50,7 +50,7 @@ async def get_plan(document_id: int, user_id: int, db: AsyncSession = Depends(ge
 @router.post("/documents/{document_id}/jobs", status_code=202)
 async def create_job(document_id: int, request: JobRequest, background_tasks: BackgroundTasks,
                      user_id: int, db: AsyncSession = Depends(get_db)):
-    # 锁定测试用户，避免并发创建多份付费任务；request_key 防止网络重发。
+    # 同一用户同时只能有一个进行中的任务，重试按 request_key 查找原任务。
     user = (await db.execute(select(User).where(User.id == user_id).with_for_update())).scalar_one_or_none()
     if user is None:
         raise HTTPException(status_code=404, detail="内部测试用户不存在")

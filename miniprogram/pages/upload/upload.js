@@ -69,7 +69,7 @@ Page({
       this.setData({ error: '请先选择 PDF' });
       return;
     }
-    // 沿用 app.js 的临时内部测试用户，不能作为登录或身份认证。
+    // 内测使用 app.js 中固定的用户 ID。
     const userId = getApp().globalData.userId;
     this.setData({ uploading: true, progress: 0, error: '', result: null });
     try {

@@ -1,4 +1,3 @@
-
 from typing import Any
 
 
@@ -7,15 +6,7 @@ def chunk_text(
     max_chars: int = 6000,
     overlap: int = 500,
 ) -> list[dict[str, Any]]:
-    """
-    将长文本切分成多个文本块。
-
-    特点：
-    1. 优先在段落、句子边界切分。
-    2. 每块最多 max_chars 个字符。
-    3. 相邻文本块保留 overlap 个字符的上下文。
-    4. 记录原文字符起止位置。
-    """
+    """在长度上限内优先按段落或标点切分，返回每段在原文中的起止位置。"""
 
     if not isinstance(text, str):
         raise TypeError("输入必须是字符串")
@@ -43,7 +34,6 @@ def chunk_text(
     ]
 
     while start < text_length:
-
         hard_end = min(
             start + max_chars,
             text_length,
@@ -51,26 +41,21 @@ def chunk_text(
 
         end = hard_end
 
-        # 如果还没有到文本末尾，
-        # 优先寻找自然的切分位置。
         if hard_end < text_length:
-
             window = text[start:hard_end]
 
             best_position = -1
             best_separator = ""
 
             for separator in separators:
-
                 position = window.rfind(separator)
 
                 if position > best_position:
                     best_position = position
                     best_separator = separator
 
-            # 避免在块的前半段过早切分
+            # 分隔符太靠前时按字符上限切分。
             if best_position >= max_chars * 0.55:
-
                 end = (
                     start
                     + best_position
@@ -79,7 +64,7 @@ def chunk_text(
 
         raw_text = text[start:end]
 
-        # 去掉块两端的空白，但保留原文准确位置
+        # 偏移量以原文为准，排除首尾空白。
         left_trim = len(raw_text) - len(raw_text.lstrip())
         right_trim = len(raw_text.rstrip())
 
@@ -100,7 +85,6 @@ def chunk_text(
         if end >= text_length:
             break
 
-        # 下一块向前重叠一部分内容
         next_start = max(
             actual_start + 1,
             actual_end - overlap,

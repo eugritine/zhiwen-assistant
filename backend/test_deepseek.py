@@ -1,4 +1,3 @@
-
 from backend.app.services.deepseek_client import (
     AI_PROVIDER,
     AI_API_KEY,
@@ -9,7 +8,6 @@ from backend.app.services.deepseek_client import (
 
 
 def main():
-
     print("========== DeepSeek 配置检查 ==========")
 
     print("模型提供商：", AI_PROVIDER)
@@ -29,7 +27,7 @@ def main():
 
     print("\nDeepSeek 客户端创建成功！")
 
-    # 此处只检查客户端配置，不产生 API 费用。
+    # 实际请求见 test_deepseek_call.py。
     import asyncio
     asyncio.run(client.close())
 

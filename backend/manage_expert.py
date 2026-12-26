@@ -1,4 +1,4 @@
-"""本机查看真人润色内测申请；不收款、不向外发送文稿。"""
+"""在本机初始化润色申请表或查询申请记录。"""
 import argparse
 import asyncio
 from sqlalchemy import select

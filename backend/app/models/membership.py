@@ -22,7 +22,7 @@ class RewriteJob(Base):
     file_name: Mapped[str] = mapped_column(String(255))
     status: Mapped[str] = mapped_column(String(20), index=True)
     source_text: Mapped[str] = mapped_column(LONGTEXT)
-    # 提交时快照：会员到期不会中断已确认的任务。
+    # 以提交时的会员状态为准，任务执行期间到期不影响处理。
     member_at_submission: Mapped[int] = mapped_column(Integer)
     document_chars: Mapped[int] = mapped_column(Integer)
     submitted_chars: Mapped[int] = mapped_column(Integer)

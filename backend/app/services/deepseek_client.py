@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 from typing import Any
@@ -6,8 +5,6 @@ from typing import Any
 from dotenv import load_dotenv
 from openai import AsyncOpenAI
 
-
-# 加载项目根目录 .env
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 load_dotenv(PROJECT_ROOT / ".env")
@@ -35,7 +32,6 @@ AI_TIMEOUT = int(
 
 
 def get_ai_client(max_retries: int = 2) -> AsyncOpenAI:
-
     if AI_PROVIDER != "deepseek":
         raise RuntimeError(
             f"暂不支持模型提供商：{AI_PROVIDER}"
@@ -61,14 +57,12 @@ async def chat_completion(
     response_format: dict[str, str] | None = None,
     max_retries: int = 0,
 ) -> dict[str, Any]:
-
     if not messages:
         raise ValueError("messages 不能为空")
 
     client = get_ai_client(max_retries=max_retries)
 
     try:
-
         request_args = {
             "model": AI_MODEL,
             "messages": messages,
@@ -76,7 +70,6 @@ async def chat_completion(
             "max_tokens": max_tokens,
         }
 
-        # 支持 JSON Mode
         if response_format is not None:
             request_args["response_format"] = response_format
 

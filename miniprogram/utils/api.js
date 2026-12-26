@@ -9,8 +9,6 @@ function errorMessage(body, statusCode, action = '上传') {
   return action + '失败（HTTP ' + statusCode + '），请检查后端服务';
 }
 
-// 只上传并解析；不执行审查、不调用模型、不自动重试。
-// FastAPI: user_id 是查询参数，multipart 文件字段必须叫 file。
 function uploadDocument(filePath, userId, onProgress) {
   let task;
   const promise = new Promise((resolve, reject) => {
@@ -50,7 +48,6 @@ function uploadDocument(filePath, userId, onProgress) {
           reject(new Error('上传返回结构与接口不一致。结果未确认，请先检查后端记录'));
           return;
         }
-        // documents.py 的 data 原样返回，编号使用 document_id，而非 id。
         resolve(data);
       },
       fail(error) {
@@ -71,7 +68,6 @@ function uploadDocument(filePath, userId, onProgress) {
   };
 }
 
-// 这里只提供文档查询，不包含模型调用。与上传共用唯一 BASE_URL。
 function readDocumentApi(path, userId, validate) {
   let task;
   const promise = new Promise((resolve, reject) => {
@@ -112,7 +108,7 @@ function readDocumentApi(path, userId, validate) {
 }
 
 function listDocuments(userId) {
-  // 列表接口返回 id；上传和正文接口返回 document_id。
+  // 列表用 id，上传和正文接口用 document_id。
   return readDocumentApi('/', userId, data => Array.isArray(data) && data.every(item =>
     item && Number.isInteger(item.id) && typeof item.file_name === 'string' &&
     typeof item.file_type === 'string' && typeof item.file_size === 'number' &&
@@ -207,7 +203,7 @@ function getReviewReport(reviewId, userId) {
   });
 }
 
-// 仅供页面在用户明确确认后调用；固定首个块，不自动续审，不自动重试。
+// 旧版章节审查接口已停用，服务端返回 HTTP 410。
 function startPaperReview(documentId, userId, sectionName) {
   if (!Number.isInteger(documentId) || documentId <= 0 ||
       !REVIEW_SECTIONS.some(item => item.value === sectionName)) {

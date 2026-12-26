@@ -1,4 +1,3 @@
-
 import json
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -23,16 +22,11 @@ router = APIRouter(
 )
 
 
-# =====================================
-# 1. 查询历史审查报告列表
-# =====================================
-
 @router.get("/")
 async def get_review_reports(
     user_id: int,
     db: AsyncSession = Depends(get_db),
 ):
-
     result = await db.execute(
         select(ReviewReport)
         .where(ReviewReport.user_id == user_id)
@@ -63,10 +57,6 @@ async def get_review_reports(
     }
 
 
-# =====================================
-# 2. 查询单份完整审查报告
-# =====================================
-
 @router.get("/{review_id}")
 async def get_review_report(
     review_id: int,
@@ -74,7 +64,6 @@ async def get_review_report(
     preview_chars: int | None = Query(default=None, ge=1, le=12000),
     db: AsyncSession = Depends(get_db),
 ):
-
     result = await db.execute(
         select(ReviewReport).where(
             ReviewReport.id == review_id,
@@ -130,9 +119,6 @@ async def get_review_report(
         },
     }
 
-# =====================================
-# 3. 按章节执行 AI 论文审查
-# =====================================
 
 @router.post("/paper/{document_id}")
 async def review_document_section(
@@ -152,14 +138,10 @@ async def review_document_section(
         default=0,
         ge=0,
         description="从第几个文本块开始审查",
-),
+    ),
     db: AsyncSession = Depends(get_db),
 ):
-    """
-    对指定论文的指定章节进行 AI 审查。
-
-    默认只审查一个文本块，避免一次请求产生过多费用。
-    """
+    """旧版章节审查接口已停用，返回 HTTP 410。"""
 
     raise HTTPException(status_code=410, detail='旧章节审查入口已停用，请使用带自评与复评的文稿改写流程')
 
@@ -179,7 +161,6 @@ async def review_document_section(
             detail="不支持的章节名称",
         )
 
-    # 1. 检查用户是否拥有该文档
     result = await db.execute(
         select(Document).where(
             Document.id == document_id,
@@ -203,7 +184,6 @@ async def review_document_section(
             detail="文档没有可审查的正文",
         )
 
-    # 2. 识别论文结构
     structure = extract_sections(paper_text)
 
     matched_sections = [
@@ -218,7 +198,6 @@ async def review_document_section(
             detail=f"没有识别到 {section_name} 章节",
         )
 
-    # 多个同名章节时，先审查第一个
     section = matched_sections[0]
 
     section_content = section["content"]
@@ -227,7 +206,6 @@ async def review_document_section(
     if not membership["is_member"] and max_chunks != 1:
         raise HTTPException(status_code=403, detail="普通用户每次最多处理 2000 字符")
 
-    # 3. 对章节内容进行分块
     chunks = chunk_text(
         text=section_content,
         max_chars=6000 if membership["is_member"] else FREE_CHAR_LIMIT,
@@ -249,9 +227,7 @@ async def review_document_section(
     total_tokens = 0
     failure = None
 
-    # 4. 逐块调用 DeepSeek
     for chunk in selected_chunks:
-
         try:
             ai_result = await review_paper_section(
                 section_name=section_name,
@@ -279,7 +255,6 @@ async def review_document_section(
             )
 
         except Exception as error:
-            # 保留已经成功审查的块
             failure = type(error).__name__
             break
 
@@ -289,14 +264,12 @@ async def review_document_section(
             detail="AI 审查失败，请检查模型配置或服务日志",
         )
 
-    # 5. 判断任务状态
     is_complete = (
         failure is None
         and chunk_offset + len(selected_chunks) >= len(chunks)
     )
     status = "completed" if is_complete else "partial"
 
-    # 6. 构建审查报告
     report_data = {
         "document_id": document_id,
         "file_name": document.file_name,
@@ -309,7 +282,6 @@ async def review_document_section(
         "chunk_offset": chunk_offset,
     }
 
-    # 7. 保存到 MySQL
     report = ReviewReport(
         user_id=user_id,
         document_id=document_id,
@@ -334,7 +306,6 @@ async def review_document_section(
         await db.rollback()
         raise
 
-    # 8. 返回结果
     return {
         "code": 0,
         "message": "章节审查完成" if is_complete else "章节审查部分完成",

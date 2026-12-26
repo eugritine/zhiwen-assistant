@@ -1,4 +1,3 @@
-
 from pathlib import Path
 from contextlib import asynccontextmanager
 
@@ -55,8 +54,6 @@ async def health():
         },
     }
 
-
-# 注册业务路由
 app.include_router(rewrite_router, prefix="/api/v1")
 app.include_router(database_router, prefix="/api/v1")
 app.include_router(users_router, prefix="/api/v1")

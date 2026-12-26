@@ -1,12 +1,9 @@
-
 from pathlib import Path
 from docx import Document
 
 
 def parse_docx(file_path: str) -> dict:
-    """
-    解析 Word 文件，提取段落和表格内容。
-    """
+    """正文只拼接段落，表格单独存入 tables。"""
 
     path = Path(file_path)
 
